@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TextureAtlas imagePath="BL.png">
+<SubTexture name="i0000" x="670" y="459" width="338" height="336" frameX="-497" frameY="-323" frameWidth="1280" frameHeight="720" />
+<SubTexture name="i0001" x="1100" y="0" width="317" height="334" frameX="-497" frameY="-325" frameWidth="1280" frameHeight="720" />
+<SubTexture name="i0002" x="1100" y="334" width="302" height="332" frameX="-499" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="i0003" x="1100" y="334" width="302" height="332" frameX="-499" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="i0004" x="1100" y="334" width="302" height="332" frameX="-499" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="i0005" x="1100" y="334" width="302" height="332" frameX="-499" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0000" x="0" y="810" width="399" height="334" frameX="-427" frameY="-324" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0001" x="399" y="810" width="370" height="332" frameX="-443" frameY="-326" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0002" x="769" y="810" width="340" height="331" frameX="-461" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0003" x="769" y="810" width="340" height="331" frameX="-461" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0004" x="769" y="810" width="340" height="331" frameX="-461" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="l0005" x="769" y="810" width="340" height="331" frameX="-461" frameY="-327" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0000" x="316" y="459" width="354" height="350" frameX="-519" frameY="-316" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0001" x="0" y="459" width="316" height="351" frameX="-538" frameY="-315" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0002" x="804" y="0" width="296" height="356" frameX="-541" frameY="-310" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0003" x="804" y="0" width="296" height="356" frameX="-541" frameY="-310" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0004" x="804" y="0" width="296" height="356" frameX="-541" frameY="-310" frameWidth="1280" frameHeight="720" />
+<SubTexture name="r0005" x="804" y="0" width="296" height="356" frameX="-541" frameY="-310" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0000" x="0" y="0" width="268" height="459" frameX="-532" frameY="-251" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0001" x="268" y="0" width="268" height="439" frameX="-532" frameY="-263" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0002" x="536" y="0" width="268" height="420" frameX="-533" frameY="-275" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0003" x="536" y="0" width="268" height="420" frameX="-533" frameY="-275" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0004" x="536" y="0" width="268" height="420" frameX="-533" frameY="-275" frameWidth="1280" frameHeight="720" />
+<SubTexture name="u0005" x="536" y="0" width="268" height="420" frameX="-533" frameY="-275" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0000" x="0" y="1144" width="274" height="309" frameX="-531" frameY="-393" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0001" x="1417" y="0" width="268" height="322" frameX="-527" frameY="-380" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0002" x="1109" y="810" width="268" height="330" frameX="-529" frameY="-372" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0003" x="1109" y="810" width="268" height="330" frameX="-529" frameY="-372" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0004" x="1109" y="810" width="268" height="330" frameX="-529" frameY="-372" frameWidth="1280" frameHeight="720" />
+<SubTexture name="d0005" x="1109" y="810" width="268" height="330" frameX="-529" frameY="-372" frameWidth="1280" frameHeight="720" />
+</TextureAtlas>
