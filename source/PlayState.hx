@@ -156,6 +156,14 @@ class PlayState extends MusicBeatState
 	var scoreTxt:FlxText;
 	var replayTxt:FlxText;
 
+	#if windows
+	var networkReady:Bool = false;
+	var networkPeerReady:Bool = false;
+	var networkStarted:Bool = false;
+	var networkScoreTimer:Float = 0;
+	var networkWaitTime:Float = 0;
+	var networkText:FlxText;
+	#end
 	
 	public static var campaignScore:Int = 0;
 
@@ -907,6 +915,16 @@ class PlayState extends MusicBeatState
 		iconP1.cameras = [camHUD];
 		iconP2.cameras = [camHUD];
 		scoreTxt.cameras = [camHUD];
+		#if windows
+		if (Multiplayer.active)
+		{
+			networkText = new FlxText(10, 10, FlxG.width - 20, "Waiting for the other player...", 18);
+			networkText.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			networkText.scrollFactor.set();
+			networkText.cameras = [camHUD];
+			add(networkText);
+		}
+		#end
 		doof.cameras = [camHUD];
 		if (FlxG.save.data.songPosition)
 		{
@@ -1070,6 +1088,17 @@ class PlayState extends MusicBeatState
 
 	function startCountdown():Void
 	{
+		#if windows
+		if (Multiplayer.active && !networkStarted)
+		{
+			if (!networkReady)
+			{
+				networkReady = true;
+				Multiplayer.send({type: "ready"});
+			}
+			return;
+		}
+		#end
 		inCutscene = false;
 
 		generateStaticArrows(0);
@@ -1285,6 +1314,10 @@ class PlayState extends MusicBeatState
 				{
 					gottaHitNote = !section.mustHitSection;
 				}
+				#if windows
+				if (Multiplayer.active && Multiplayer.mode == "duet" && !Multiplayer.host)
+					gottaHitNote = !gottaHitNote;
+				#end
 
 				var oldNote:Note;
 				if (unspawnNotes.length > 0)
@@ -1312,6 +1345,9 @@ class PlayState extends MusicBeatState
 					unspawnNotes.push(sustainNote);
 
 					sustainNote.mustPress = gottaHitNote;
+					#if windows
+					sustainNote.remoteControlled = Multiplayer.active && Multiplayer.mode == "duet" && !gottaHitNote;
+					#end
 
 					if (sustainNote.mustPress)
 					{
@@ -1320,6 +1356,9 @@ class PlayState extends MusicBeatState
 				}
 
 				swagNote.mustPress = gottaHitNote;
+				#if windows
+				swagNote.remoteControlled = Multiplayer.active && Multiplayer.mode == "duet" && !gottaHitNote;
+				#end
 
 				if (swagNote.mustPress)
 				{
@@ -1617,8 +1656,111 @@ class PlayState extends MusicBeatState
 
 	public static var songRate = 1.5;
 
+	#if windows
+	function updateMultiplayer(elapsed:Float):Bool
+	{
+		Multiplayer.update(elapsed);
+		var event = Multiplayer.poll();
+		while (event != null)
+		{
+			switch (event.type)
+			{
+				case "ready":
+					networkPeerReady = true;
+				case "start":
+					if (Multiplayer.host || !networkReady || networkStarted)
+					{
+						leaveMultiplayer("Invalid multiplayer start message.");
+						return false;
+					}
+					scheduleNetworkStart();
+				case "score", "finish":
+					if (Std.isOfType(event.score, Int) && Std.isOfType(event.misses, Int)
+						&& event.misses >= 0 && event.misses <= 1000000)
+					{
+						Multiplayer.remoteScore = event.score;
+						Multiplayer.remoteMisses = event.misses;
+						if (event.type == "finish")
+							Multiplayer.remoteFinished = true;
+					}
+				case "hit":
+					if (Multiplayer.mode == "duet" && Std.isOfType(event.lane, Int) && event.lane >= 0 && event.lane <= 3)
+					{
+						var singer:Character = Multiplayer.host ? dad : boyfriend;
+						var animation = ["singLEFT", "singDOWN", "singUP", "singRIGHT"][event.lane];
+						if (singer.animation.getByName(animation) != null)
+							singer.playAnim(animation, true);
+						singer.holdTimer = 0;
+					}
+				case "peer_left", "cancel", "connection_error", "error":
+					leaveMultiplayer(event.type == "connection_error" || event.type == "error"
+						? "Connection failed: " + Std.string(event.message) : "The other player left the match.");
+					return false;
+			}
+			event = Multiplayer.poll();
+		}
+		if (!networkStarted)
+		{
+			networkWaitTime += elapsed;
+			if (networkWaitTime > 60)
+			{
+				leaveMultiplayer("Timed out waiting for the other player to load.");
+				return false;
+			}
+			if (Multiplayer.host && networkReady && networkPeerReady)
+			{
+				Multiplayer.send({type: "start"});
+				scheduleNetworkStart();
+			}
+		}
+		else
+		{
+			networkScoreTimer += elapsed;
+			if (networkScoreTimer >= 0.25)
+			{
+				networkScoreTimer = 0;
+				Multiplayer.send({type: "score", score: songScore, misses: misses});
+			}
+			networkText.text = "Opponent score: " + Multiplayer.remoteScore + " | Misses: " + Multiplayer.remoteMisses
+				+ " | ESC: Leave";
+		}
+		if (FlxG.keys.justPressed.ESCAPE)
+		{
+			leaveMultiplayer("You left the multiplayer match.");
+			return false;
+		}
+		return true;
+	}
+
+	function scheduleNetworkStart():Void
+	{
+		networkStarted = true;
+		networkText.text = "Both players ready!";
+		new FlxTimer().start(2, function(_)
+		{
+			if (Multiplayer.active)
+				startCountdown();
+		});
+	}
+
+	function leaveMultiplayer(message:String):Void
+	{
+		Multiplayer.disconnect();
+		if (FlxG.sound.music != null)
+			FlxG.sound.music.stop();
+		if (vocals != null)
+			vocals.stop();
+		Song.pendingWarning = message;
+		FlxG.switchState(new MainMenuState());
+	}
+	#end
+
 	override public function update(elapsed:Float)
 	{
+		#if windows
+		if (Multiplayer.active && !updateMultiplayer(elapsed))
+			return;
+		#end
 		#if !debug
 		perfectMode = false;
 		#end
@@ -1680,7 +1822,11 @@ class PlayState extends MusicBeatState
 			scoreTxt.text = "Suggested Offset: " + offsetTest;
 
 		}
-		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause)
+		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause
+			#if windows
+			&& !Multiplayer.active
+			#end
+		)
 		{
 			persistentUpdate = false;
 			persistentDraw = true;
@@ -1696,7 +1842,11 @@ class PlayState extends MusicBeatState
 				openSubState(new PauseSubState(boyfriend.getScreenPosition().x, boyfriend.getScreenPosition().y));
 		}
 
-		if (FlxG.keys.justPressed.SEVEN)
+		if (FlxG.keys.justPressed.SEVEN
+			#if windows
+			&& !Multiplayer.active
+			#end
+		)
 		{
 			#if desktop
 			DiscordClient.changePresence("Chart Editor", null, null, true);
@@ -1734,7 +1884,11 @@ class PlayState extends MusicBeatState
 		/* if (FlxG.keys.justPressed.NINE)
 			FlxG.switchState(new Charting()); */
 
-		if (FlxG.keys.justPressed.EIGHT)
+		if (FlxG.keys.justPressed.EIGHT
+			#if windows
+			&& !Multiplayer.active
+			#end
+		)
 			FlxG.switchState(new OffsetEditorState(dad.curCharacter, curStage, false));
 
 		if (startingSong)
@@ -1877,7 +2031,11 @@ class PlayState extends MusicBeatState
 			}
 		}
 
-		if (health <= 0 && practiceMode)
+		if (health <= 0 && (practiceMode
+			#if windows
+			|| Multiplayer.active
+			#end
+		))
 			health = 0.1;
 
 		if (health <= 0)
@@ -1917,6 +2075,13 @@ class PlayState extends MusicBeatState
 			{
 				notes.forEachAlive(function(daNote:Note)
 				{	
+					if (daNote.remoteControlled && daNote.strumTime < Conductor.songPosition - 500)
+					{
+						daNote.kill();
+						notes.remove(daNote, true);
+						daNote.destroy();
+						return;
+					}
 					if (daNote.y > FlxG.height)
 					{
 						daNote.active = false;
@@ -2013,6 +2178,16 @@ class PlayState extends MusicBeatState
 
 	function endSong():Void
 	{
+		#if windows
+		if (Multiplayer.active)
+		{
+			Multiplayer.send({type: "finish", score: songScore, misses: misses});
+			FlxG.sound.music.stop();
+			vocals.stop();
+			FlxG.switchState(new MultiplayerResults(songScore, misses));
+			return;
+		}
+		#end
 		if (!loadRep && !practiceMode)
 			rep.SaveReplay();
 
@@ -2942,6 +3117,10 @@ class PlayState extends MusicBeatState
 
 				if (!note.wasGoodHit)
 				{
+					#if windows
+					if (Multiplayer.active && Multiplayer.mode == "duet" && !note.isSustainNote)
+						Multiplayer.send({type: "hit", lane: note.noteData});
+					#end
 					if (!note.isSustainNote)
 					{
 						if (FlxG.save.data.hitsounds)
@@ -2963,7 +3142,12 @@ class PlayState extends MusicBeatState
 					if (note.noteType != "no-animation")
 					{
 						var anim = singAnim + (note.noteType == "alt" ? "-alt" : "");
-						boyfriend.playAnim(boyfriend.animation.getByName(anim) != null ? anim : singAnim, true);
+						#if windows
+						var singer:Character = Multiplayer.active && Multiplayer.mode == "duet" && !Multiplayer.host ? dad : boyfriend;
+						#else
+						var singer:Character = boyfriend;
+						#end
+						singer.playAnim(singer.animation.getByName(anim) != null ? anim : singAnim, true);
 					}
 		
 					if (!loadRep)

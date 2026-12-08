@@ -55,6 +55,9 @@ class MainMenuState extends MusicBeatState
 
 	override function create()
 	{
+		#if (windows && !debug)
+		EngineUpdater.check(Std.string(Application.current.meta.get("version")));
+		#end
 		#if desktop
 		// Updating Discord Rich Presence
 		DiscordClient.changePresence("In the Menus", null);
@@ -116,6 +119,12 @@ class MainMenuState extends MusicBeatState
 		versionShit.scrollFactor.set();
 		versionShit.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(versionShit);
+		#if windows
+		var multiplayerHint = new FlxText(5, FlxG.height - 42, 0, "M: Multiplayer | B: Mod browser", 16);
+		multiplayerHint.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		multiplayerHint.scrollFactor.set();
+		add(multiplayerHint);
+		#end
 
 		// NG.core.calls.event.logEvent('swag').send();
 
@@ -129,6 +138,7 @@ class MainMenuState extends MusicBeatState
 		changeItem();
 
 		super.create();
+		Song.showPendingWarning();
 		if (animateEntrance)
 			startEntrance(bg, versionShit);
 	}
@@ -162,6 +172,28 @@ class MainMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
+		#if (windows && !debug)
+		var updateCheck = EngineUpdater.poll();
+		if (updateCheck != null)
+		{
+			if (updateCheck.error != null)
+				Song.warn("Update check failed: " + updateCheck.error);
+			else
+			{
+				try
+				{
+					if (EngineUpdater.isNewer(updateCheck.version, EngineUpdater.currentVersion) && !OutdatedSubState.leftState)
+					{
+						OutdatedSubState.needVer = updateCheck.version;
+						FlxG.switchState(new OutdatedSubState());
+						return;
+					}
+				}
+				catch (e:Dynamic)
+					Song.warn("Update check failed: " + Std.string(e));
+			}
+		}
+		#end
 		if (FlxG.sound.music.volume < 0.8)
 		{
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;
@@ -169,6 +201,18 @@ class MainMenuState extends MusicBeatState
 
 		if (!selectedSomethin && !entering)
 		{
+			#if windows
+			if (FlxG.keys.justPressed.M)
+			{
+				FlxG.switchState(new OnlineState());
+				return;
+			}
+			if (FlxG.keys.justPressed.B)
+			{
+				FlxG.switchState(new ModBrowserState());
+				return;
+			}
+			#end
 			if (controls.UP_P)
 			{
 				FlxG.sound.play(Paths.sound('scrollMenu'));

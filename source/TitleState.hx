@@ -248,6 +248,10 @@ class TitleState extends MusicBeatState
 	{
 		if (disposed)
 			return;
+		#if (windows && !debug)
+		enterMainMenu();
+		return;
+		#else
 		if (MainMenuState.nightly != "" || OutdatedSubState.leftState)
 		{
 			enterMainMenu();
@@ -274,6 +278,7 @@ class TitleState extends MusicBeatState
 			enterMainMenu();
 		};
 		http.request();
+		#end
 	}
 
 	function animateTitleExit():Void

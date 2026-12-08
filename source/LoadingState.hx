@@ -151,6 +151,13 @@ class LoadingState extends MusicBeatState
 		if (loadFailed)
 			return;
 		loadFailed = true;
+		#if windows
+		if (Multiplayer.active)
+		{
+			Multiplayer.send({type: "cancel"});
+			Multiplayer.disconnect();
+		}
+		#end
 		Song.pendingWarning = message;
 		FlxG.switchState(new FreeplayState());
 	}

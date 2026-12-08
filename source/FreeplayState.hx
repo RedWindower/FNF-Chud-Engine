@@ -225,6 +225,24 @@ class FreeplayState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
+		#if windows
+		if (Multiplayer.active)
+		{
+			Multiplayer.update(elapsed);
+			var event = Multiplayer.poll();
+			while (event != null)
+			{
+				if (event.type == "peer_left" || event.type == "connection_error" || event.type == "error" || event.type == "cancel")
+				{
+					Multiplayer.disconnect();
+					Song.pendingWarning = "Multiplayer connection ended: " + Std.string(event.message);
+					FlxG.switchState(new MainMenuState());
+					return;
+				}
+				event = Multiplayer.poll();
+			}
+		}
+		#end
 
 		if (FlxG.sound.music.volume < 0.7)
 		{
@@ -258,6 +276,13 @@ class FreeplayState extends MusicBeatState
 
 		if (controls.BACK)
 		{
+			#if windows
+			if (Multiplayer.active)
+			{
+				FlxG.switchState(new MultiplayerLobby());
+				return;
+			}
+			#end
 			FlxG.switchState(new MainMenuState());
 		}
 
@@ -312,6 +337,26 @@ class FreeplayState extends MusicBeatState
 			PlayState.isStoryMode = false;
 			PlayState.storyDifficulty = curDifficulty;
 			PlayState.storyWeek = songs[curSelected].week;
+			#if windows
+			if (Multiplayer.active)
+			{
+				var folder = songs[curSelected].songName.toLowerCase();
+				var validSong = ~/^[a-z0-9-]+$/;
+				if (!Multiplayer.host || !Multiplayer.peerConnected || !validSong.match(folder))
+				{
+					Song.warn("Cannot start this multiplayer song.");
+					return;
+				}
+				PlayState.loadRep = false;
+				Multiplayer.peerInLobby = false;
+				Multiplayer.remoteScore = 0;
+				Multiplayer.remoteMisses = 0;
+				Multiplayer.remoteFinished = false;
+				Multiplayer.send({type: "song", song: folder, difficulty: curDifficulty, week: PlayState.storyWeek,
+					mode: Multiplayer.mode, etterna: FlxG.save.data.etternaMode,
+					hash: haxe.crypto.Md5.encode(haxe.Json.stringify(loaded))});
+			}
+			#end
 			trace('CUR WEEK' + PlayState.storyWeek);
 			LoadingState.loadAndSwitchState(new PlayState());
 		}
