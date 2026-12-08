@@ -198,9 +198,9 @@ class EngineUpdater
 		if (base == null || base.length == 0 || exe == null || !validExe.match(exe)
 			|| base.indexOf("%") >= 0 || base.indexOf("!") >= 0 || base.indexOf("\"") >= 0)
 			throw "Unsupported executable path.";
-		var stage = Path.join([base, "chud-update-" + Std.string(Std.random(1000000000))]);
+		var stage = Path.join([base, "update-temp"]);
 		if (FileSystem.exists(stage))
-			throw 'Update staging directory already exists: $stage';
+			throw 'Update staging directory already exists: $stage. Check its contents and remove or rename it before retrying.';
 		mkdir(stage);
 		var files = Path.join([stage, "files"]);
 		mkdir(files);
@@ -216,6 +216,8 @@ class EngineUpdater
 			var lower = name.toLowerCase();
 			if (lower.startsWith("mods/") || lower.startsWith("assets/replays/"))
 				continue;
+			if (lower == "update-temp" || lower.startsWith("update-temp/"))
+				throw 'Update contains the reserved staging path: $name';
 			if (lower == exe.toLowerCase())
 				foundExe = true;
 			var output = Path.join([files, name]);
@@ -235,18 +237,24 @@ class EngineUpdater
 			+ 'if not errorlevel 1 (timeout /t 1 /nobreak >nul & goto WAIT)\r\n'
 			+ 'xcopy "%~dp0files\\*" "%cd%\\" /s /e /y /i >nul\r\n'
 			+ 'if errorlevel 1 goto ERROR\r\n'
-			+ 'start "" "%cd%\\' + exe + '"\r\n'
-			+ 'exit /b\r\n'
+			+ 'goto CLEANUP\r\n'
 			+ ':ERROR\r\n'
 			+ 'echo Update failed. Update files are in "%~dp0files".\r\n'
 			+ 'pause\r\n';
+		bat += 'exit /b 1\r\n'
+			+ ':CLEANUP\r\n'
+			+ 'rmdir /s /q "%~dp0" & if exist "%~dp0" (echo Could not remove update-temp. & pause & exit /b 1) & start "" "%cd%\\' + exe + '" & exit /b 0\r\n';
 		File.saveContent(script, bat);
 		return script;
 	}
 
 	public static function install(script:String):Void
 	{
-		new sys.io.Process("cmd.exe", ["/c", 'start "" /min "' + script + '"']);
+		var process = new sys.io.Process("cmd.exe", ["/c", 'start "" "' + script + '"']);
+		var result = process.exitCode();
+		process.close();
+		if (result != 0)
+			throw 'Installer launch failed with exit code $result.';
 		Sys.exit(0);
 	}
 }

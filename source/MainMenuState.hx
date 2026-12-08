@@ -36,10 +36,16 @@ class MainMenuState extends MusicBeatState
 	var newGaming2:FlxText;
 	var newInput:Bool = true;
 
-	public static var nightly:String = "-Nightly.2";
+	public static var nightly:String = "-Nightly.3";
 
 	public static var kadeEngineVer:String = "1.3.1" + nightly;
 	public static var gameVer:String = "0.2.7.1";
+	public static var chudEngineVer(get, never):String;
+
+	static function get_chudEngineVer():String
+	{
+		return Std.string(Application.current.meta.get("version"));
+	}
 
 	var magenta:FlxSprite;
 	var camFollow:FlxObject;
@@ -56,7 +62,7 @@ class MainMenuState extends MusicBeatState
 	override function create()
 	{
 		#if (windows && !debug)
-		EngineUpdater.check(Std.string(Application.current.meta.get("version")));
+		EngineUpdater.check(chudEngineVer);
 		#end
 		#if desktop
 		// Updating Discord Rich Presence
@@ -115,7 +121,7 @@ class MainMenuState extends MusicBeatState
 
 		FlxG.camera.follow(camFollow, null, 0.60 * (60 / FlxG.save.data.fpsCap));
 
-		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, gameVer + " FNF - " + kadeEngineVer + " Kade Engine", 12);
+		var versionShit:FlxText = new FlxText(5, FlxG.height - 18, 0, gameVer + " FNF - " + kadeEngineVer + " Kade Engine - " + chudEngineVer + " Chud Engine", 12);
 		versionShit.scrollFactor.set();
 		versionShit.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(versionShit);

@@ -63,7 +63,7 @@ class OutdatedSubState extends MusicBeatState
 				{
 					try
 					{
-						status.text = "Installing update...";
+						status.text = "Closing the game to install the update...";
 						EngineUpdater.install(script);
 					}
 					catch (e:Dynamic)
