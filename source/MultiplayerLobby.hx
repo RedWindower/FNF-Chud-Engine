@@ -13,6 +13,8 @@ using StringTools;
 
 class MultiplayerLobby extends MusicBeatState
 {
+	static inline var DEFAULT_ADDRESS = "sakura.proxy.rlwy.net";
+	static inline var DEFAULT_PORT = 33197;
 	var address:FlxInputText;
 	var port:FlxInputText;
 	var room:FlxInputText;
@@ -46,10 +48,10 @@ class MultiplayerLobby extends MusicBeatState
 		add(new FlxText(80, 110, 500, "Relay address (LAN IP or public server):", 18));
 		var savedAddress:String = FlxG.save.data.multiplayerAddress;
 		var savedPort:Dynamic = FlxG.save.data.multiplayerPort;
-		address = new FlxInputText(80, 140, 400, savedAddress == null ? "127.0.0.1" : savedAddress, 20);
+		address = new FlxInputText(80, 140, 400, savedAddress == null ? DEFAULT_ADDRESS : savedAddress, 20);
 		add(address);
 		add(new FlxText(500, 110, 150, "Port:", 18));
-		port = new FlxInputText(500, 140, 100, savedPort == null ? "8000" : Std.string(savedPort), 20);
+		port = new FlxInputText(500, 140, 100, savedPort == null ? Std.string(DEFAULT_PORT) : Std.string(savedPort), 20);
 		add(port);
 		add(new FlxText(620, 110, 250, "Room code:", 18));
 		room = new FlxInputText(620, 140, 180, "", 20);
@@ -107,8 +109,14 @@ class MultiplayerLobby extends MusicBeatState
 		}
 		add(new FlxButton(80, 480, "Prev rooms", function() changeRoomPage(-1)));
 		add(new FlxButton(200, 480, "Next rooms", function() changeRoomPage(1)));
+		add(new FlxButton(320, 480, "Default server", function()
+		{
+			address.text = DEFAULT_ADDRESS;
+			port.text = Std.string(DEFAULT_PORT);
+			saveServer();
+		}));
 		status = new FlxText(80, 260, FlxG.width - 160,
-			"Start the relay, enter its address, then create or join a room.", 20);
+			"Create or join a room. Change the server for LAN play.", 20);
 		status.setFormat(Paths.font("vcr.ttf"), 20, FlxColor.WHITE, LEFT);
 		add(status);
 		if (Multiplayer.active)

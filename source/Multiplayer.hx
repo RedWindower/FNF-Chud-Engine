@@ -71,7 +71,11 @@ class Multiplayer
 					}
 				});
 				if (create)
-					queue.add(Json.stringify({type: "create", public: publicRoom}));
+				{
+					var createMessage:Dynamic = {type: "create"};
+					Reflect.setField(createMessage, "public", publicRoom);
+					queue.add(Json.stringify(createMessage));
+				}
 				else
 					queue.add(Json.stringify({type: "join", code: room}));
 				while (id == generation)
