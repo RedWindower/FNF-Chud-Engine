@@ -72,10 +72,17 @@ test('rooms relay messages, reject full rooms and host-only spoofing', {timeout:
 		assert.equal((await host.next()).type, 'peer_joined');
 		extra.send({type: 'join', code: created.code});
 		assert.equal((await extra.next()).type, 'error');
+		host.send({type: 'room_stage', stage: 'philly'});
+		assert.deepEqual(await guest.next(), {type: 'room_stage', stage: 'philly'});
+		guest.send({type: 'room_character', character: 'dad'});
+		assert.deepEqual(await host.next(), {type: 'room_character', character: 'dad'});
 		host.send({type: 'song', song: 'tutorial'});
 		assert.equal((await guest.next()).song, 'tutorial');
 		guest.send({type: 'ready'});
 		assert.equal((await host.next()).type, 'ready');
+		const stats = {type: 'score', score: 700, misses: 2, combo: 4, accuracy: 95.5};
+		guest.send(stats);
+		assert.deepEqual(await host.next(), stats);
 		guest.send({type: 'start'});
 		assert.equal((await guest.next()).type, 'error');
 		assert.equal((await host.next()).type, 'peer_left');

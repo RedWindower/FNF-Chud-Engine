@@ -109,6 +109,9 @@ class PauseSubState extends MusicBeatSubstate
 					FlxG.resetState();
 				case "Exit to menu":
 					PlayState.loadRep = false;
+					#if windows
+					LocalCoop.active = false;
+					#end
 					FlxG.switchState(new MainMenuState());
 			}
 		}

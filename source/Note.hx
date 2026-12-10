@@ -21,6 +21,7 @@ class Note extends FlxSprite
 	public var tooLate:Bool = false;
 	public var wasGoodHit:Bool = false;
 	public var remoteControlled:Bool = false;
+	public var localOpponent:Bool = false;
 	public var prevNote:Note;
 
 	public var sustainLength:Float = 0;

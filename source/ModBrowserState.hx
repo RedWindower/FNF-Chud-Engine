@@ -25,6 +25,7 @@ class ModBrowserState extends MusicBeatState
 	var heading:FlxText;
 	var rows:Array<FlxButton> = [];
 	var rowTexts:Array<FlxText> = [];
+	var rowCards:Array<FlxSprite> = [];
 	var records:Array<Dynamic> = [];
 	var files:Array<Dynamic> = [];
 	var showingFiles:Bool = false;
@@ -41,6 +42,8 @@ class ModBrowserState extends MusicBeatState
 	var previousMouseVisible:Bool;
 	var returnToOnline:Bool;
 	var selectedRow:Int = 0;
+	var basicInstall:Bool = false;
+	var installButton:FlxButton;
 
 	public function new(returnToOnline:Bool = false)
 	{
@@ -53,7 +56,9 @@ class ModBrowserState extends MusicBeatState
 		super.create();
 		previousMouseVisible = FlxG.mouse.visible;
 		FlxG.mouse.visible = true;
-		add(new FlxSprite().loadGraphic(Paths.image("menuBGBlue")));
+		OnlineMenuStyle.background(this);
+		OnlineMenuStyle.panel(this, 25, 60, FlxG.width - 50, 65);
+		OnlineMenuStyle.panel(this, 25, 570, FlxG.width - 50, 110);
 		heading = new FlxText(40, 20, FlxG.width - 80, "GAMEBANANA MOD BROWSER", 28);
 		heading.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, CENTER);
 		add(heading);
@@ -83,19 +88,52 @@ class ModBrowserState extends MusicBeatState
 		for (i in 0...PAGE_SIZE)
 		{
 			var index = i;
-			var button = new FlxButton(40, 140 + i * 48, "View", function() choose(index));
+			rowCards.push(OnlineMenuStyle.panel(this, 25, 135 + i * 48, FlxG.width - 50, 43));
+			var button = new FlxButton(40, 145 + i * 48, "View", function() choose(index));
 			add(button);
 			rows.push(button);
-			var text = new FlxText(140, 140 + i * 48, FlxG.width - 180, "", 18);
+			var text = new FlxText(140, 145 + i * 48, FlxG.width - 180, "", 18);
 			text.setFormat(Paths.font("vcr.ttf"), 18, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			add(text);
 			rowTexts.push(text);
 		}
 		add(new FlxButton(40, 535, "Previous", function() changePage(-1)));
 		add(new FlxButton(150, 535, "Next", function() changePage(1)));
+		installButton = new FlxButton(260, 535, "ZIP only", function()
+		{
+			if (busy || downloading)
+				return;
+			basicInstall = !basicInstall;
+			installButton.label.text = basicInstall ? "Basic install" : "ZIP only";
+			status.text = basicInstall
+				? "Basic install enabled: songs, characters and static stages only. Lua, events and shaders will NOT run."
+				: "Downloads will be saved without installation.";
+		});
+		add(installButton);
+		add(new FlxButton(380, 535, "Play mod", function()
+		{
+			if (busy || downloading)
+				return;
+			if (ModAssets.directory == null)
+				status.text = "Enable Basic install, then select a ZIP file first.";
+			else
+				FlxG.switchState(new FreeplayState());
+		}));
+		add(new FlxButton(500, 535, "Disable mod", function()
+		{
+			if (busy || downloading)
+				return;
+			ModAssets.clear();
+			FlxG.save.data.activeModDirectory = null;
+			FlxG.save.flush();
+			status.text = "Mod disabled. Installed files have been kept.";
+		}));
 		status = new FlxText(40, 580, FlxG.width - 80, "", 16);
 		status.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(status);
+		var help = new FlxText(40, 650, FlxG.width - 80, "UP/DOWN: SELECT   ENTER: OPEN   Q/E: PAGE   ESC: BACK", 14);
+		help.color = 0xffb3c6dc;
+		add(help);
 		loadPage();
 	}
 
@@ -244,7 +282,7 @@ class ModBrowserState extends MusicBeatState
 						filePage = 0;
 						heading.text = reply.data._sName;
 						updateRows();
-						status.text = "Select a file to download. Files are NOT automatically installed or converted.";
+						status.text = "Select a file. Enable Basic install to convert supported Psych ZIP content (no Lua/events/shaders).";
 					}
 				}
 			}
@@ -280,6 +318,9 @@ class ModBrowserState extends MusicBeatState
 			rows[i].visible = index < items.length;
 			rows[i].active = rows[i].visible;
 			rowTexts[i].visible = rows[i].visible;
+			rowCards[i].visible = rows[i].visible;
+			rowCards[i].alpha = i == selectedRow ? 1 : 0.5;
+			rowTexts[i].color = i == selectedRow ? 0xff55d8ef : FlxColor.WHITE;
 			if (rows[i].visible)
 			{
 				var item = items[index];
@@ -365,7 +406,14 @@ class ModBrowserState extends MusicBeatState
 		try
 		{
 			if (FileSystem.exists(output))
-				throw "This file has already been downloaded.";
+			{
+				if (basicInstall)
+				{
+					installMod(output, file._idRow);
+					return;
+				}
+				throw "Already downloaded. Enable Basic install and select it again to install.";
+			}
 			var modDir = Path.join([base, "mods"]);
 			if (!FileSystem.exists(modDir))
 				FileSystem.createDirectory(modDir);
@@ -374,7 +422,7 @@ class ModBrowserState extends MusicBeatState
 		}
 		catch (e:Dynamic)
 		{
-			status.text = "Cannot save download: " + Std.string(e);
+			status.text = "Download/install failed: " + Std.string(e);
 			return;
 		}
 		downloading = true;
@@ -403,15 +451,31 @@ class ModBrowserState extends MusicBeatState
 				if (FileSystem.exists(output))
 					throw "The destination already exists.";
 				File.saveBytes(output, haxe.io.Bytes.ofData(bytes.getData()));
-				if (!disposed)
+				if (basicInstall)
+					installMod(output, file._idRow);
+				else if (!disposed)
 					status.text = "Saved to mods/downloads. This file is NOT installed or converted.";
 			}
 			catch (e:Dynamic)
 			{
 				if (!disposed)
-					status.text = "Download could not be saved: " + Std.string(e);
+					status.text = "Download/install failed: " + Std.string(e);
 			}
 		});
+	}
+
+	function installMod(archive:String, id:Int):Void
+	{
+		if (!archive.toLowerCase().endsWith(".zip"))
+			throw "Basic installation supports ZIP archives only.";
+		var bytes = File.getBytes(archive);
+		if (bytes.length > MAX_DOWNLOAD)
+			throw "Mod ZIP exceeds the download size limit.";
+		var destination = ModInstaller.install(bytes, id);
+		ModAssets.activate(destination);
+		FlxG.save.data.activeModDirectory = destination;
+		FlxG.save.flush();
+		status.text = "Basic mod installed and enabled. Select Play mod.\nLua scripts, events, shaders, videos and custom UI are disabled.\nFull compatibility warning: mods/installed/" + id + "-v2/chud-mod.json";
 	}
 
 	override function destroy():Void

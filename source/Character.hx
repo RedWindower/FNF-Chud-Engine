@@ -17,6 +17,9 @@ class Character extends FlxSprite
 
 	public var holdTimer:Float = 0;
 	public var customCharacter(default, null):Bool = false;
+	public var modPosition:Array<Float> = [0, 0];
+	public var modCameraPosition:Array<Float> = [0, 0];
+	public var psychCharacter:Bool = false;
 
 	public function new(x:Float, y:Float, ?character:String = "bf", ?isPlayer:Bool = false, ?debugMode:Bool = false)
 	{
@@ -607,6 +610,24 @@ class Character extends FlxSprite
 		if (customCharacter)
 		{
 			var data = CharacterDefinition.readData(curCharacter);
+			#if windows
+			if (ModAssets.path("characters/" + curCharacter + ".json") != null)
+			{
+				psychCharacter = true;
+				modPosition = CharacterDefinition.readVector(data.position, "position");
+				modCameraPosition = CharacterDefinition.readVector(data.camera_position, "camera_position");
+				if (data.scale != null && (Std.isOfType(data.scale, Float) || Std.isOfType(data.scale, Int))
+					&& Math.isFinite(data.scale) && data.scale > 0 && data.scale <= 10)
+				{
+					scale.set(data.scale, data.scale);
+					updateHitbox();
+				}
+				if (Std.isOfType(data.flip_x, Bool))
+					flipX = data.flip_x;
+				if (Std.isOfType(data.no_antialiasing, Bool))
+					antialiasing = !data.no_antialiasing;
+			}
+			#end
 			var animations:Array<Dynamic> = cast data.animations;
 			for (anim in animations)
 				if (anim.offsets != null)
@@ -625,7 +646,7 @@ class Character extends FlxSprite
 			flipX = !flipX;
 
 			// Doesn't flip for BF, since his are already in the right place???
-			if (!curCharacter.startsWith('bf'))
+			if (!curCharacter.startsWith('bf') && !psychCharacter)
 			{
 				// var animArray
 				var right = animation.getByName('singRIGHT');

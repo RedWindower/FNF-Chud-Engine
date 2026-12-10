@@ -9,10 +9,25 @@ typedef SwagSection =
 	var bpm:Int;
 	var changeBPM:Bool;
 	var altAnim:Bool;
+	@:optional var gfSection:Bool;
 }
 
 class Section
 {
+	public static function atStep(sections:Array<SwagSection>, step:Int):Null<SwagSection>
+	{
+		if (step < 0)
+			return null;
+		var end = 0;
+		for (section in sections)
+		{
+			end += section.lengthInSteps;
+			if (step < end)
+				return section;
+		}
+		return null;
+	}
+
 	public var sectionNotes:Array<Dynamic> = [];
 
 	public var lengthInSteps:Int = 16;

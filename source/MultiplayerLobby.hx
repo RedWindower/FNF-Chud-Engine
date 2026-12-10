@@ -41,7 +41,10 @@ class MultiplayerLobby extends MusicBeatState
 		super.create();
 		previousMouseVisible = FlxG.mouse.visible;
 		FlxG.mouse.visible = true;
-		add(new FlxSprite().loadGraphic(Paths.image("menuBGBlue")));
+		OnlineMenuStyle.background(this);
+		OnlineMenuStyle.panel(this, 60, 95, FlxG.width - 120, 145);
+		OnlineMenuStyle.panel(this, 60, 250, FlxG.width - 120, 70);
+		OnlineMenuStyle.panel(this, 60, 340, FlxG.width - 120, 195);
 		var title = new FlxText(40, 30, FlxG.width - 80, "MULTIPLAYER", 36);
 		title.setFormat(Paths.font("vcr.ttf"), 36, FlxColor.WHITE, CENTER);
 		add(title);
@@ -225,9 +228,11 @@ class MultiplayerLobby extends MusicBeatState
 			switch (event.type)
 			{
 				case "created":
-					status.text = "Room " + Multiplayer.code + " created. Share its code and relay address.";
+					FlxG.switchState(new MultiplayerRoom());
+					return;
 				case "joined":
-					status.text = "Joined room " + Multiplayer.code + ". Waiting for the host.";
+					FlxG.switchState(new MultiplayerRoom());
+					return;
 				case "peer_joined":
 					status.text = "Player joined room " + Multiplayer.code + ". Pick a mode and song.";
 				case "lobby_ready":
@@ -245,7 +250,7 @@ class MultiplayerLobby extends MusicBeatState
 						status.text = availableRooms.length == 0 ? "No public rooms found." : "Select a room to join. Showing up to 100 rooms.";
 					}
 				case "song":
-					receiveSong(event);
+					receiveSong(event, status);
 					return;
 				case "peer_left", "error", "connection_error":
 					fetchingRooms = false;
@@ -256,7 +261,7 @@ class MultiplayerLobby extends MusicBeatState
 		}
 	}
 
-	function receiveSong(event:Dynamic):Void
+	public static function receiveSong(event:Dynamic, status:FlxText):Void
 	{
 		var validSong = ~/^[a-z0-9-]+$/;
 		if (Multiplayer.host || !Std.isOfType(event.song, String) || !Std.isOfType(event.mode, String)
@@ -286,6 +291,8 @@ class MultiplayerLobby extends MusicBeatState
 		Multiplayer.peerInLobby = false;
 		Multiplayer.remoteScore = 0;
 		Multiplayer.remoteMisses = 0;
+		Multiplayer.remoteCombo = 0;
+		Multiplayer.remoteAccuracy = 0;
 		Multiplayer.remoteFinished = false;
 		PlayState.SONG = loaded;
 		PlayState.isStoryMode = false;

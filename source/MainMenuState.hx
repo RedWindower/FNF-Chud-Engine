@@ -61,6 +61,22 @@ class MainMenuState extends MusicBeatState
 
 	override function create()
 	{
+		#if windows
+		LocalCoop.active = false;
+		if (ModAssets.directory == null && FlxG.save.data.activeModDirectory != null)
+		{
+			try
+			{
+				ModAssets.activate(FlxG.save.data.activeModDirectory);
+			}
+			catch (e:Dynamic)
+			{
+				Song.pendingWarning = "Could not activate installed mod: " + Std.string(e);
+				FlxG.save.data.activeModDirectory = null;
+				FlxG.save.flush();
+			}
+		}
+		#end
 		#if (windows && !debug)
 		EngineUpdater.check(chudEngineVer);
 		#end

@@ -7,16 +7,37 @@ import openfl.utils.Assets;
 
 class CharacterDefinition
 {
+	public static function readVector(value:Dynamic, field:String):Array<Float>
+	{
+		if (value == null)
+			return [0, 0];
+		if (!Std.isOfType(value, Array))
+			throw 'Character $field must be [x, y].';
+		var values:Array<Dynamic> = cast value;
+		if (values.length != 2 || !number(values[0]) || !number(values[1]))
+			throw 'Character $field must contain two numbers.';
+		return [values[0], values[1]];
+	}
+
 	public static function load(name:String):Null<FlxSprite>
 	{
 		var path = Paths.json("characters/" + name, "shared");
-		if (!Assets.exists(path))
+		#if windows
+		var modData = ModAssets.text("characters/" + name + ".json");
+		#else
+		var modData:String = null;
+		#end
+		if (modData == null && !Assets.exists(path))
 			return null;
 		var sprite = new FlxSprite();
 		try
 		{
-			var data:Dynamic = Json.parse(Assets.getText(path));
+			var data:Dynamic = Json.parse(modData != null ? modData : Assets.getText(path));
+			#if windows
+			populate(sprite, data, true, modData != null ? ModAssets.atlas(data.image) : null);
+			#else
 			populate(sprite, data);
+			#end
 			return sprite;
 		}
 		catch (e:Dynamic)
@@ -29,11 +50,30 @@ class CharacterDefinition
 
 	public static function readData(name:String):Dynamic
 	{
+		#if windows
+		var modData = ModAssets.text("characters/" + name + ".json");
+		if (modData != null)
+			return Json.parse(modData);
+		#end
 		return Json.parse(Assets.getText(Paths.json("characters/" + name, "shared")));
 	}
 
 	public static function addAvailableCharacters(characters:Array<String>):Void
 	{
+		#if windows
+		if (ModAssets.directory != null)
+		{
+			var folder = haxe.io.Path.join([ModAssets.directory, "characters"]);
+			if (sys.FileSystem.exists(folder))
+				for (file in sys.FileSystem.readDirectory(folder))
+					if (StringTools.endsWith(file, ".json"))
+					{
+						var name = file.substr(0, file.length - 5);
+						if (characters.indexOf(name) < 0)
+							characters.push(name);
+					}
+		}
+		#end
 		var prefix = "shared:assets/shared/data/characters/";
 		for (asset in Assets.list(TEXT))
 			if (StringTools.startsWith(asset, prefix) && StringTools.endsWith(asset, ".json"))

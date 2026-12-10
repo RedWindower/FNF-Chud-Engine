@@ -17,17 +17,40 @@ class Multiplayer
 	public static var peerConnected:Bool = false;
 	public static var remoteScore:Int = 0;
 	public static var remoteMisses:Int = 0;
+	public static var remoteCombo:Int = 0;
+	public static var remoteAccuracy:Float = 0;
+
+	public static function receiveStats(event:Dynamic):Void
+	{
+		if (!Std.isOfType(event.score, Int) || !Std.isOfType(event.misses, Int)
+			|| event.misses < 0 || event.misses > 1000000
+			|| !Std.isOfType(event.combo, Int) || event.combo < 0 || event.combo > 1000000
+			|| (!Std.isOfType(event.accuracy, Float) && !Std.isOfType(event.accuracy, Int))
+			|| !Math.isFinite(event.accuracy) || event.accuracy < 0 || event.accuracy > 100)
+			throw "Invalid multiplayer stats.";
+		remoteScore = event.score;
+		remoteMisses = event.misses;
+		remoteCombo = event.combo;
+		remoteAccuracy = event.accuracy;
+		if (event.type == "finish")
+			remoteFinished = true;
+	}
 	public static var remoteFinished:Bool = false;
 	public static var peerInLobby:Bool = false;
+	public static var roomCharacter:String = "bf";
+	public static var roomStage:String = "stage";
 	static var socket:Socket;
 	static var outgoing:Deque<String>;
 	static var incoming:Deque<Dynamic> = new Deque<Dynamic>();
 	static var generation:Int = 0;
 	static var heartbeat:Float = 0;
+	static var previousAutoPause:Bool = true;
 
 	public static function connect(address:String, port:Int, create:Bool, room:String, publicRoom:Bool = false):Void
 	{
 		disconnect();
+		previousAutoPause = flixel.FlxG.autoPause;
+		flixel.FlxG.autoPause = false;
 		active = true;
 		host = create;
 		var id = generation;
@@ -194,10 +217,14 @@ class Multiplayer
 	public static function disconnect():Void
 	{
 		generation++;
+		if (active)
+			flixel.FlxG.autoPause = previousAutoPause;
 		active = false;
 		peerConnected = false;
 		remoteScore = 0;
 		remoteMisses = 0;
+		remoteCombo = 0;
+		remoteAccuracy = 0;
 		remoteFinished = false;
 		peerInLobby = false;
 		code = "";

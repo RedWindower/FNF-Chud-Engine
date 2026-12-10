@@ -80,6 +80,10 @@ class LoadingState extends MusicBeatState
 	{
 		if (loadFailed)
 			return;
+		#if windows
+		if (ModAssets.songs.indexOf(PlayState.SONG.song.toLowerCase()) >= 0)
+			return;
+		#end
 		if (!Assets.cache.hasSound(path))
 		{
 			var library = Assets.getLibrary("songs");
@@ -181,8 +185,11 @@ class LoadingState extends MusicBeatState
 	{
 		Paths.setCurrentLevel("week" + PlayState.storyWeek);
 		#if NO_PRELOAD_ALL
-		var loaded = isSoundLoaded(getSongPath())
-			&& (!PlayState.SONG.needsVoices || isSoundLoaded(getVocalPath()))
+		var loaded = (
+			#if windows
+			ModAssets.songs.indexOf(PlayState.SONG.song.toLowerCase()) >= 0 ||
+			#end
+			(isSoundLoaded(getSongPath()) && (!PlayState.SONG.needsVoices || isSoundLoaded(getVocalPath()))))
 			&& isLibraryLoaded("shared");
 		
 		if (!loaded)

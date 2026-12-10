@@ -46,6 +46,25 @@ import Discord.DiscordClient;
 
 using StringTools;
 
+#if windows
+typedef CoopStats = {
+	var health:Float;
+	var combo:Int;
+	var misses:Int;
+	var score:Int;
+	var accuracy:Float;
+	var hitWeight:Float;
+	var played:Int;
+	var etterna:Int;
+	var sicks:Int;
+	var goods:Int;
+	var bads:Int;
+	var shits:Int;
+	var fc:Bool;
+	var ss:Bool;
+}
+#end
+
 class PlayState extends MusicBeatState
 {
 	public static var curStage:String = '';
@@ -93,6 +112,7 @@ class PlayState extends MusicBeatState
 	private var curSection:Int = 0;
 
 	private var camFollow:FlxObject;
+	private var loadedStage:StageDefinition;
 
 	private static var prevCamFollow:FlxObject;
 
@@ -157,6 +177,52 @@ class PlayState extends MusicBeatState
 	var replayTxt:FlxText;
 
 	#if windows
+	var opponentStats:CoopStats = {health: 1, combo: 0, misses: 0, score: 0, accuracy: 0,
+		hitWeight: 0, played: 0, etterna: 0, sicks: 0, goods: 0, bads: 0, shits: 0, fc: true, ss: false};
+
+	function captureCoopStats():CoopStats
+	{
+		return {health: health, combo: combo, misses: misses, score: songScore, accuracy: accuracy,
+			hitWeight: totalNotesHit, played: totalPlayed, etterna: etternaModeScore,
+			sicks: sicks, goods: goods, bads: bads, shits: shits, fc: fc, ss: ss};
+	}
+
+	function applyCoopStats(stats:CoopStats):Void
+	{
+		health = stats.health;
+		combo = stats.combo;
+		misses = stats.misses;
+		songScore = stats.score;
+		accuracy = stats.accuracy;
+		totalNotesHit = stats.hitWeight;
+		totalPlayed = stats.played;
+		etternaModeScore = stats.etterna;
+		sicks = stats.sicks;
+		goods = stats.goods;
+		bads = stats.bads;
+		shits = stats.shits;
+		fc = stats.fc;
+		ss = stats.ss;
+	}
+
+	function withOpponentStats(action:Void->Void):Void
+	{
+		var playerStats = captureCoopStats();
+		applyCoopStats(opponentStats);
+		try
+		{
+			action();
+			opponentStats = captureCoopStats();
+			opponentStats.health = Math.max(0.1, Math.min(2, opponentStats.health));
+		}
+		catch (e:Dynamic)
+		{
+			applyCoopStats(playerStats);
+			throw e;
+		}
+		applyCoopStats(playerStats);
+	}
+
 	var networkReady:Bool = false;
 	var networkPeerReady:Bool = false;
 	var networkStarted:Bool = false;
@@ -300,6 +366,7 @@ class PlayState extends MusicBeatState
 		}
 
 		var customStage = SONG.stage != null && SONG.stage != "" ? StageDefinition.load(SONG.stage) : null;
+		loadedStage = customStage;
 		if (customStage != null)
 		{
 			curStage = 'custom';
@@ -771,6 +838,34 @@ class PlayState extends MusicBeatState
 		}
 		#end
 
+		if (customStage != null)
+		{
+			if (customStage.boyfriendPosition != null)
+				boyfriend.setPosition(customStage.boyfriendPosition[0] + boyfriend.modPosition[0], customStage.boyfriendPosition[1] + boyfriend.modPosition[1]);
+			if (customStage.opponentPosition != null)
+				dad.setPosition(customStage.opponentPosition[0] + dad.modPosition[0], customStage.opponentPosition[1] + dad.modPosition[1]);
+			if (customStage.girlfriendPosition != null)
+				gf.setPosition(customStage.girlfriendPosition[0] + gf.modPosition[0], customStage.girlfriendPosition[1] + gf.modPosition[1]);
+			gf.visible = !customStage.hideGirlfriend;
+			camPos.set(dad.getMidpoint().x + 150 + dad.modCameraPosition[0],
+				dad.getMidpoint().y - 100 + dad.modCameraPosition[1]);
+			if (customStage.cameraOpponent != null)
+			{
+				camPos.x += customStage.cameraOpponent[0];
+				camPos.y += customStage.cameraOpponent[1];
+			}
+		}
+		#if windows
+		else if (ModAssets.songs.indexOf(SONG.song.toLowerCase()) >= 0)
+		{
+			boyfriend.x += boyfriend.modPosition[0];
+			boyfriend.y += boyfriend.modPosition[1];
+			dad.x += dad.modPosition[0];
+			dad.y += dad.modPosition[1];
+			camPos.set(dad.getMidpoint().x + 150 + dad.modCameraPosition[0],
+				dad.getMidpoint().y - 100 + dad.modCameraPosition[1]);
+		}
+		#end
 		add(gf);
 
 		// Shitty layering but whatev it works LOL
@@ -887,6 +982,16 @@ class PlayState extends MusicBeatState
 		chudEngineWatermark.scrollFactor.set();
 		chudEngineWatermark.cameras = [camHUD];
 		add(chudEngineWatermark);
+		#if windows
+		if (LocalCoop.active)
+		{
+			var coopHint = new FlxText(20, 15, FlxG.width - 40, "LOCAL CO-OP | P1: LEFT SIDE | P2: RIGHT SIDE | ENTER: PAUSE", 16);
+			coopHint.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			coopHint.cameras = [camHUD];
+			coopHint.scrollFactor.set();
+			add(coopHint);
+		}
+		#end
 
 		scoreTxt = new FlxText(FlxG.width / 2 - 235, healthBarBG.y + 50, 0, "", 20);
 		if (!FlxG.save.data.accuracyDisplay)
@@ -1226,7 +1331,12 @@ class PlayState extends MusicBeatState
 		lastReportedPlayheadPosition = 0;
 
 		if (!paused)
-			FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 1, false);
+			#if windows
+			if (ModAssets.songs.indexOf(SONG.song.toLowerCase()) >= 0)
+				FlxG.sound.playMusic(ModAssets.audio(SONG.song, false), 1, false);
+			else
+			#end
+				FlxG.sound.playMusic(Paths.inst(PlayState.SONG.song), 1, false);
 		
 		FlxG.sound.music.onComplete = endSong;
 		vocals.play();
@@ -1287,7 +1397,14 @@ class PlayState extends MusicBeatState
 		curSong = songData.song;
 
 		if (SONG.needsVoices)
-			vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+		{
+			#if windows
+			if (ModAssets.songs.indexOf(SONG.song.toLowerCase()) >= 0)
+				vocals = new FlxSound().loadEmbedded(ModAssets.audio(SONG.song, true));
+			else
+			#end
+				vocals = new FlxSound().loadEmbedded(Paths.voices(PlayState.SONG.song));
+		}
 		else
 			vocals = new FlxSound();
 
@@ -1351,10 +1468,13 @@ class PlayState extends MusicBeatState
 
 					sustainNote.mustPress = gottaHitNote;
 					#if windows
+					sustainNote.localOpponent = LocalCoop.active && !gottaHitNote;
+					if (LocalCoop.active)
+						sustainNote.mustPress = true;
 					sustainNote.remoteControlled = Multiplayer.active && Multiplayer.mode == "duet" && !gottaHitNote;
 					#end
 
-					if (sustainNote.mustPress)
+					if (gottaHitNote)
 					{
 						sustainNote.x += FlxG.width / 2; // general offset
 					}
@@ -1362,10 +1482,13 @@ class PlayState extends MusicBeatState
 
 				swagNote.mustPress = gottaHitNote;
 				#if windows
+				swagNote.localOpponent = LocalCoop.active && !gottaHitNote;
+				if (LocalCoop.active)
+					swagNote.mustPress = true;
 				swagNote.remoteControlled = Multiplayer.active && Multiplayer.mode == "duet" && !gottaHitNote;
 				#end
 
-				if (swagNote.mustPress)
+				if (gottaHitNote)
 				{
 					swagNote.x += FlxG.width / 2; // general offset
 				}
@@ -1680,13 +1803,14 @@ class PlayState extends MusicBeatState
 					}
 					scheduleNetworkStart();
 				case "score", "finish":
-					if (Std.isOfType(event.score, Int) && Std.isOfType(event.misses, Int)
-						&& event.misses >= 0 && event.misses <= 1000000)
+					try
 					{
-						Multiplayer.remoteScore = event.score;
-						Multiplayer.remoteMisses = event.misses;
-						if (event.type == "finish")
-							Multiplayer.remoteFinished = true;
+						Multiplayer.receiveStats(event);
+					}
+					catch (e:Dynamic)
+					{
+						leaveMultiplayer(Std.string(e));
+						return false;
 					}
 				case "hit":
 					if (Multiplayer.mode == "duet" && Std.isOfType(event.lane, Int) && event.lane >= 0 && event.lane <= 3)
@@ -1724,9 +1848,10 @@ class PlayState extends MusicBeatState
 			if (networkScoreTimer >= 0.25)
 			{
 				networkScoreTimer = 0;
-				Multiplayer.send({type: "score", score: songScore, misses: misses});
+				Multiplayer.send({type: "score", score: songScore, misses: misses, combo: combo, accuracy: Math.min(100, accuracy)});
 			}
-			networkText.text = "Opponent score: " + Multiplayer.remoteScore + " | Misses: " + Multiplayer.remoteMisses
+			networkText.text = "Opponent score: " + Multiplayer.remoteScore + " | Breaks: " + Multiplayer.remoteMisses
+				+ " | Combo: " + Multiplayer.remoteCombo + " | Acc: " + truncateFloat(Multiplayer.remoteAccuracy, 2) + "%"
 				+ " | ESC: Leave";
 		}
 		if (FlxG.keys.justPressed.ESCAPE)
@@ -1809,6 +1934,12 @@ class PlayState extends MusicBeatState
 				// phillyCityLights.members[curLight].alpha -= (Conductor.crochet / 1000) * FlxG.elapsed;
 		}
 
+		var currentBpm = SONG.bpm;
+		for (change in Conductor.bpmChangeMap)
+			if (Conductor.songPosition >= change.songTime)
+				currentBpm = change.bpm;
+		if (currentBpm != Conductor.bpm)
+			Conductor.changeBPM(currentBpm);
 		super.update(elapsed);
 
 		if (!SONG.song.contains('offsetTest'))
@@ -1827,6 +1958,17 @@ class PlayState extends MusicBeatState
 			scoreTxt.text = "Suggested Offset: " + offsetTest;
 
 		}
+		#if windows
+		if (LocalCoop.active)
+		{
+			scoreTxt.text = "P1 Score: " + opponentStats.score + " | Breaks: " + opponentStats.misses
+				+ " | Combo: " + opponentStats.combo + " | Acc: " + truncateFloat(opponentStats.accuracy, 2) + "%"
+				+ " | HP: " + Math.round(opponentStats.health / 2 * 100) + "%"
+				+ "\nP2 Score: " + songScore + " | Breaks: " + misses + " | Combo: " + combo
+				+ " | Acc: " + truncateFloat(accuracy, 2) + "%";
+			scoreTxt.size = 14;
+		}
+		#end
 		if (FlxG.keys.justPressed.ENTER && startedCountdown && canPause
 			#if windows
 			&& !Multiplayer.active
@@ -1933,14 +2075,46 @@ class PlayState extends MusicBeatState
 			// Conductor.lastSongPos = FlxG.sound.music.time;
 		}
 
-		if (generatedMusic && PlayState.SONG.notes[Std.int(curStep / 16)] != null)
+		var currentSection = Section.atStep(SONG.notes, curStep);
+		if (generatedMusic && currentSection != null)
 		{
-			if (curBeat % 4 == 0)
+			#if windows
+			if (ModAssets.songs.indexOf(SONG.song.toLowerCase()) >= 0)
 			{
-				// trace(PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection);
+				if (currentSection.gfSection == true && gf.visible)
+				{
+					camFollow.setPosition(gf.getMidpoint().x + gf.modCameraPosition[0],
+						gf.getMidpoint().y + gf.modCameraPosition[1]);
+					if (loadedStage != null && loadedStage.cameraGirlfriend != null)
+					{
+						camFollow.x += loadedStage.cameraGirlfriend[0];
+						camFollow.y += loadedStage.cameraGirlfriend[1];
+					}
+				}
+				else if (currentSection.mustHitSection)
+				{
+					camFollow.setPosition(boyfriend.getMidpoint().x - 100 - boyfriend.modCameraPosition[0],
+						boyfriend.getMidpoint().y - 100 + boyfriend.modCameraPosition[1]);
+					if (loadedStage != null && loadedStage.cameraBoyfriend != null)
+					{
+						camFollow.x += loadedStage.cameraBoyfriend[0];
+						camFollow.y += loadedStage.cameraBoyfriend[1];
+					}
+				}
+				else
+				{
+					camFollow.setPosition(dad.getMidpoint().x + 150 + dad.modCameraPosition[0],
+						dad.getMidpoint().y - 100 + dad.modCameraPosition[1]);
+					if (loadedStage != null && loadedStage.cameraOpponent != null)
+					{
+						camFollow.x += loadedStage.cameraOpponent[0];
+						camFollow.y += loadedStage.cameraOpponent[1];
+					}
+				}
 			}
-
-			if (camFollow.x != dad.getMidpoint().x + 150 && !PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection)
+			else
+			#end
+			if (camFollow.x != dad.getMidpoint().x + 150 && !currentSection.mustHitSection)
 			{
 				camFollow.setPosition(dad.getMidpoint().x + 150, dad.getMidpoint().y - 100);
 				// camFollow.setPosition(lucky.getMidpoint().x - 120, lucky.getMidpoint().y + 210);
@@ -1966,7 +2140,10 @@ class PlayState extends MusicBeatState
 				}
 			}
 
-			if (PlayState.SONG.notes[Std.int(curStep / 16)].mustHitSection && camFollow.x != boyfriend.getMidpoint().x - 100)
+			#if windows
+			if (ModAssets.songs.indexOf(SONG.song.toLowerCase()) < 0)
+			#end
+			if (currentSection.mustHitSection && camFollow.x != boyfriend.getMidpoint().x - 100)
 			{
 				camFollow.setPosition(boyfriend.getMidpoint().x - 100, boyfriend.getMidpoint().y - 100);
 
@@ -2038,7 +2215,7 @@ class PlayState extends MusicBeatState
 
 		if (health <= 0 && (practiceMode
 			#if windows
-			|| Multiplayer.active
+			|| Multiplayer.active || LocalCoop.active
 			#end
 		))
 			health = 0.1;
@@ -2105,9 +2282,10 @@ class PlayState extends MusicBeatState
 	
 						var altAnim:String = "";
 	
-						if (SONG.notes[Math.floor(curStep / 16)] != null)
+						var section = Section.atStep(SONG.notes, curStep);
+						if (section != null)
 						{
-							if (SONG.notes[Math.floor(curStep / 16)].altAnim)
+							if (section.altAnim)
 								altAnim = '-alt';
 						}
 						if (daNote.noteType == "alt")
@@ -2134,6 +2312,7 @@ class PlayState extends MusicBeatState
 						daNote.kill();
 						notes.remove(daNote, true);
 						daNote.destroy();
+						return;
 					}
 	
 					if (FlxG.save.data.downscroll)
@@ -2146,15 +2325,14 @@ class PlayState extends MusicBeatState
 	
 					if ((daNote.y < -daNote.height && !FlxG.save.data.downscroll || daNote.y >= strumLine.y + 106 && FlxG.save.data.downscroll) && daNote.mustPress)
 					{
-						if (daNote.isSustainNote && daNote.wasGoodHit)
+						if (!(daNote.isSustainNote && daNote.wasGoodHit))
 						{
-							daNote.kill();
-							notes.remove(daNote, true);
-							daNote.destroy();
-						}
-						else
-						{
-							health -= 0.075;
+							#if windows
+							if (LocalCoop.active && daNote.localOpponent)
+								opponentStats.health = Math.max(0.1, opponentStats.health - 0.075);
+							else
+							#end
+								health -= 0.075;
 							vocals.volume = 0;
 							if (theFunne)
 								noteMiss(daNote.noteData, daNote);
@@ -2172,7 +2350,14 @@ class PlayState extends MusicBeatState
 
 
 		if (!inCutscene)
-			keyShit();
+		{
+			#if windows
+			if (LocalCoop.active)
+				localCoopKeys();
+			else
+			#end
+				keyShit();
+		}
 
 
 		#if debug
@@ -2186,20 +2371,28 @@ class PlayState extends MusicBeatState
 		#if windows
 		if (Multiplayer.active)
 		{
-			Multiplayer.send({type: "finish", score: songScore, misses: misses});
+			Multiplayer.send({type: "finish", score: songScore, misses: misses, combo: combo, accuracy: Math.min(100, accuracy)});
 			FlxG.sound.music.stop();
 			vocals.stop();
-			FlxG.switchState(new MultiplayerResults(songScore, misses));
+			FlxG.switchState(new MultiplayerResults(songScore, misses, combo, Math.min(100, accuracy)));
 			return;
 		}
 		#end
-		if (!loadRep && !practiceMode)
+		if (!loadRep && !practiceMode
+			#if windows
+			&& !LocalCoop.active
+			#end
+		)
 			rep.SaveReplay();
 
 		canPause = false;
 		FlxG.sound.music.volume = 0;
 		vocals.volume = 0;
-		if (SONG.validScore && !practiceMode)
+		if (SONG.validScore && !practiceMode
+			#if windows
+			&& !LocalCoop.active
+			#end
+		)
 		{
 			#if !switch
 			Highscore.saveScore(SONG.song, Math.round(songScore), storyDifficulty);
@@ -2952,6 +3145,18 @@ class PlayState extends MusicBeatState
 
 	function noteMiss(direction:Int = 1, daNote:Note):Void
 	{
+		#if windows
+		if (LocalCoop.active && daNote.localOpponent)
+		{
+			withOpponentStats(function() applyNoteMiss(direction, daNote));
+			return;
+		}
+		#end
+		applyNoteMiss(direction, daNote);
+	}
+
+	function applyNoteMiss(direction:Int, daNote:Note):Void
+	{
 		if (!boyfriend.stunned)
 		{
 			health -= 0.04;
@@ -2973,17 +3178,20 @@ class PlayState extends MusicBeatState
 			// FlxG.sound.play(Paths.sound('missnote1'), 1, false);
 			// FlxG.log.add('played imss note');
 
-			switch (direction)
+			var missSinger:Character = boyfriend;
+			#if windows
+			if (LocalCoop.active && daNote.localOpponent)
+				missSinger = dad;
+			#end
+			var missAnim = switch (direction)
 			{
-				case 0:
-					boyfriend.playAnim('singLEFTmiss', true);
-				case 1:
-					boyfriend.playAnim('singDOWNmiss', true);
-				case 2:
-					boyfriend.playAnim('singUPmiss', true);
-				case 3:
-					boyfriend.playAnim('singRIGHTmiss', true);
-			}
+				case 0: 'singLEFTmiss';
+				case 1: 'singDOWNmiss';
+				case 2: 'singUPmiss';
+				default: 'singRIGHTmiss';
+			};
+			if (missSinger.animation.getByName(missAnim) != null)
+				missSinger.playAnim(missAnim, true);
 
 			updateAccuracy();
 		}
@@ -3041,6 +3249,46 @@ class PlayState extends MusicBeatState
 	var mashViolations:Int = 0;
 
 	var etternaModeScore:Int = 0;
+
+	#if windows
+	function localCoopKeys():Void
+	{
+		if (!generatedMusic)
+			return;
+		for (player in 0...2)
+		{
+			for (lane in 0...4)
+			{
+				var key = LocalCoop.keys[player * 4 + lane];
+				var pressed = FlxG.keys.anyJustPressed([key]);
+				var held = FlxG.keys.anyPressed([key]);
+				var receptor = strumLineNotes.members[player * 4 + lane];
+				if (receptor != null && receptor.animation.curAnim != null
+					&& (receptor.animation.curAnim.name != "confirm" || receptor.animation.curAnim.finished))
+					receptor.animation.play(held ? "pressed" : "static");
+
+				var candidate:Note = null;
+				var sustains:Array<Note> = [];
+				notes.forEachAlive(function(note:Note)
+				{
+					if (note.localOpponent != (player == 0) || note.noteData != lane || !note.canBeHit || note.tooLate)
+						return;
+					if (note.isSustainNote)
+					{
+						if (held)
+							sustains.push(note);
+					}
+					else if (pressed && (candidate == null || note.strumTime < candidate.strumTime))
+						candidate = note;
+				});
+				if (candidate != null)
+					goodNoteHit(candidate);
+				for (note in sustains)
+					goodNoteHit(note);
+			}
+		}
+	}
+	#end
 
 	function noteCheck(controlArray:Array<Bool>, note:Note):Void // sorry lol
 		{
@@ -3101,6 +3349,18 @@ class PlayState extends MusicBeatState
 		var nps:Int = 0;
 
 		function goodNoteHit(note:Note, resetMashViolation = true):Void
+		{
+			#if windows
+			if (LocalCoop.active && note.localOpponent)
+			{
+				withOpponentStats(function() applyGoodNoteHit(note, resetMashViolation));
+				return;
+			}
+			#end
+			applyGoodNoteHit(note, resetMashViolation);
+		}
+
+		function applyGoodNoteHit(note:Note, resetMashViolation:Bool):Void
 			{
 
 				var noteDiff:Float = Math.abs(note.strumTime - Conductor.songPosition);
@@ -3114,7 +3374,11 @@ class PlayState extends MusicBeatState
 				else if (noteDiff < Conductor.safeZoneOffset * 0.44 && noteDiff > Conductor.safeZoneOffset * -0.44)
 					note.rating = "sick";
 
-				if (!note.isSustainNote)
+				if (!note.isSustainNote
+					#if windows
+					&& !(LocalCoop.active && note.localOpponent)
+					#end
+				)
 					notesHitArray.push(Date.now());
 
 				if (resetMashViolation)
@@ -3148,13 +3412,23 @@ class PlayState extends MusicBeatState
 					{
 						var anim = singAnim + (note.noteType == "alt" ? "-alt" : "");
 						#if windows
-						var singer:Character = Multiplayer.active && Multiplayer.mode == "duet" && !Multiplayer.host ? dad : boyfriend;
+						var singer:Character = (LocalCoop.active && note.localOpponent)
+							|| (Multiplayer.active && Multiplayer.mode == "duet" && !Multiplayer.host) ? dad : boyfriend;
 						#else
 						var singer:Character = boyfriend;
 						#end
 						singer.playAnim(singer.animation.getByName(anim) != null ? anim : singAnim, true);
 					}
 		
+					#if windows
+					if (LocalCoop.active && note.localOpponent)
+					{
+						var receptor = strumLineNotes.members[note.noteData];
+						if (receptor != null)
+							receptor.animation.play('confirm', true);
+					}
+					else
+					#end
 					if (!loadRep)
 						playerStrums.forEach(function(spr:FlxSprite)
 						{
@@ -3303,21 +3577,13 @@ class PlayState extends MusicBeatState
 			notes.sort(FlxSort.byY, FlxSort.DESCENDING);
 		}
 
-		if (SONG.notes[Math.floor(curStep / 16)] != null)
+		var section = Section.atStep(SONG.notes, curStep);
+		if (section != null)
 		{
-			if (SONG.notes[Math.floor(curStep / 16)].changeBPM)
-			{
-				Conductor.changeBPM(SONG.notes[Math.floor(curStep / 16)].bpm);
-				FlxG.log.add('CHANGED BPM!');
-			}
-			// else
-			// Conductor.changeBPM(SONG.bpm);
-
 			// Dad doesnt interupt his own notes
-			if (SONG.notes[Math.floor(curStep / 16)].mustHitSection)
+			if (section.mustHitSection)
 				dad.dance();
 		}
-		// FlxG.log.add('change bpm' + SONG.notes[Std.int(curStep / 16)].changeBPM);
 		wiggleShit.update(Conductor.crochet);
 
 		// HARDCODING FOR MILF ZOOMS!

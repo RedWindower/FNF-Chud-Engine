@@ -101,10 +101,14 @@ function handle(socket, msg) {
 	const peer = socket === room.host ? room.guest : room.host;
 	if (!peer)
 		throw new Error('Waiting for another player');
-	const hostOnly = ['song', 'start'];
-	const allowed = ['song', 'ready', 'start', 'score', 'hit', 'finish', 'cancel', 'lobby_ready'];
+	const hostOnly = ['song', 'start', 'room_stage'];
+	const allowed = ['song', 'ready', 'start', 'score', 'hit', 'finish', 'cancel', 'lobby_ready', 'room_character', 'room_stage'];
 	if (!allowed.includes(msg.type) || (hostOnly.includes(msg.type) && socket !== room.host))
 		throw new Error('Message not allowed');
+	if (msg.type === 'room_character' && (typeof msg.character !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(msg.character)))
+		throw new Error('Invalid character');
+	if (msg.type === 'room_stage' && (typeof msg.stage !== 'string' || !['stage', 'philly', 'limo'].includes(msg.stage)))
+		throw new Error('Invalid stage');
 	send(peer, msg);
 }
 

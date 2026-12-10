@@ -76,6 +76,10 @@ class FreeplayState extends MusicBeatState
 			addWeek(['Circle-Vaule'], 7, ['samel']);
 
 		discoverSongs();
+		#if windows
+		for (song in ModAssets.songs)
+			addSong(song, 0, "bf");
+		#end
 
 		// LOAD MUSIC
 
@@ -154,6 +158,10 @@ class FreeplayState extends MusicBeatState
 		super.create();
 		if (discoveryWarning != null)
 			Song.warn(discoveryWarning);
+		#if windows
+		if (ModAssets.directory != null)
+			Song.warn("Basic mod enabled: Lua, events, shaders, videos and custom UI are disabled.");
+		#end
 	}
 
 	public function addSong(songName:String, weekNum:Int, songCharacter:String)
@@ -277,9 +285,15 @@ class FreeplayState extends MusicBeatState
 		if (controls.BACK)
 		{
 			#if windows
+			if (LocalCoop.active)
+			{
+				LocalCoop.active = false;
+				FlxG.switchState(new LocalCoopSetup());
+				return;
+			}
 			if (Multiplayer.active)
 			{
-				FlxG.switchState(new MultiplayerLobby());
+				FlxG.switchState(new MultiplayerRoom());
 				return;
 			}
 			#end
@@ -351,6 +365,8 @@ class FreeplayState extends MusicBeatState
 				Multiplayer.peerInLobby = false;
 				Multiplayer.remoteScore = 0;
 				Multiplayer.remoteMisses = 0;
+				Multiplayer.remoteCombo = 0;
+				Multiplayer.remoteAccuracy = 0;
 				Multiplayer.remoteFinished = false;
 				Multiplayer.send({type: "song", song: folder, difficulty: curDifficulty, week: PlayState.storyWeek,
 					mode: Multiplayer.mode, etterna: FlxG.save.data.etternaMode,
@@ -416,7 +432,12 @@ class FreeplayState extends MusicBeatState
 			if (preview != null)
 			{
 				Conductor.changeBPM(preview.bpm);
-				FlxG.sound.playMusic(Paths.inst(songs[curSelected].songName), 0);
+				#if windows
+				if (ModAssets.songs.indexOf(songs[curSelected].songName.toLowerCase()) >= 0)
+					FlxG.sound.playMusic(ModAssets.audio(songs[curSelected].songName, false), 0);
+				else
+				#end
+					FlxG.sound.playMusic(Paths.inst(songs[curSelected].songName), 0);
 			}
 		}
 		#end

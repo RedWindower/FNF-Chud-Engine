@@ -52,7 +52,14 @@ class Song
 		var rawJson:String;
 		try
 		{
+			#if windows
+			var modChart = ModAssets.text("data/" + folder.toLowerCase() + "/" + jsonInput.toLowerCase() + ".json");
+			if (ModAssets.songs.indexOf(folder.toLowerCase()) >= 0 && modChart == null)
+				throw "This mod does not include the selected difficulty.";
+			rawJson = modChart != null ? modChart : Assets.getText(Paths.json(folder.toLowerCase() + '/' + jsonInput.toLowerCase()));
+			#else
 			rawJson = Assets.getText(Paths.json(folder.toLowerCase() + '/' + jsonInput.toLowerCase()));
+			#end
 		}
 		catch (e:Dynamic)
 		{
@@ -93,6 +100,7 @@ class Song
 			if (song.stage != null && !Std.isOfType(song.stage, String))
 				throw "Stage must be a name string.";
 
+			var absoluteNoteLanes:Bool = song.format == "psych_v1";
 			var sections:Array<Dynamic> = cast song.notes;
 			for (section in sections)
 			{
@@ -120,8 +128,13 @@ class Song
 						|| !number(note[1]) || note[1] != Math.floor(note[1]) || note[1] < 0 || note[1] > 7
 						|| !number(note[2]) || note[2] < 0)
 						throw "Invalid note: expected [time >= 0, lane 0-7, sustain >= 0].";
+					// Psych 1.x stores player lanes first, independently of camera sections.
+					if (absoluteNoteLanes && !section.mustHitSection)
+						note[1] = (Std.int(note[1]) + 4) % 8;
 				}
 			}
+			if (absoluteNoteLanes)
+				song.format = "chud_v1";
 			var parsed:SwagSong = cast song;
 			parsed.validScore = true;
 			return parsed;
