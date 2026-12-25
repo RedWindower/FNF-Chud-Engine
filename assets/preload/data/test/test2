@@ -1,0 +1,861 @@
+{
+  "song": {
+    "speed": 2.3,
+    "stage": "stage",
+    "player1": "bf",
+    "player2": "dad",
+    "notes": [
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [
+          [
+            1578.94736842105,
+            3,
+            473.684210526316,
+            false,
+            2.5
+          ],
+          [
+            631.578947368421,
+            0,
+            789.473684210526,
+            false,
+            1
+          ],
+          [
+            2210.52631578947,
+            1,
+            157.894736842105,
+            false,
+            3.5
+          ]
+        ],
+        "bpm": 95,
+        "startTime": 0,
+        "changeBPM": false,
+        "endTime": 2526.31578947368,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [
+          [
+            2526.31578947368,
+            2,
+            473.684210526316,
+            false,
+            4
+          ],
+          [
+            3157.89473684211,
+            0,
+            473.684210526316,
+            false,
+            5
+          ],
+          [
+            3789.47368421053,
+            1,
+            473.684210526316,
+            false,
+            6
+          ],
+          [
+            4736.84210526316,
+            1,
+            157.894736842105,
+            false,
+            7.5
+          ]
+        ],
+        "bpm": 95,
+        "startTime": 2526.31578947368,
+        "changeBPM": false,
+        "endTime": 5052.63157894737,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [
+          [
+            5052.63157894737,
+            2,
+            0,
+            false,
+            8
+          ],
+          [
+            6315.78947368421,
+            0,
+            157.894736842105,
+            false,
+            10
+          ],
+          [
+            6631.57894736842,
+            2,
+            157.894736842105,
+            false,
+            10.5
+          ],
+          [
+            6947.36842105263,
+            1,
+            0,
+            false,
+            11
+          ],
+          [
+            7105.26315789474,
+            3,
+            0,
+            false,
+            11.25
+          ],
+          [
+            7263.15789473684,
+            0,
+            0,
+            false,
+            11.5
+          ],
+          [
+            7421.05263157895,
+            2,
+            0,
+            false,
+            11.75
+          ],
+          [
+            5526.31578947369,
+            3,
+            157.894736842105,
+            false,
+            8.75
+          ],
+          [
+            5842.1052631579,
+            2,
+            0,
+            false,
+            9.25
+          ],
+          [
+            6000,
+            2,
+            0,
+            false,
+            9.5
+          ],
+          [
+            6157.89473684211,
+            2,
+            0,
+            false,
+            9.75
+          ]
+        ],
+        "bpm": 95,
+        "startTime": 5052.63157894737,
+        "changeBPM": false,
+        "endTime": 7578.94736842105,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [
+          [
+            7578.94736842105,
+            3,
+            947.368421052631,
+            false,
+            12
+          ],
+          [
+            8684.21052631579,
+            2,
+            0,
+            false,
+            13.75
+          ],
+          [
+            8842.1052631579,
+            3,
+            0,
+            false,
+            14
+          ],
+          [
+            9157.89473684211,
+            3,
+            0,
+            false,
+            14.5
+          ],
+          [
+            9315.78947368421,
+            0,
+            0,
+            false,
+            14.75
+          ],
+          [
+            9473.68421052632,
+            0,
+            0,
+            false,
+            15
+          ],
+          [
+            9631.57894736842,
+            0,
+            0,
+            false,
+            15.25
+          ],
+          [
+            9789.47368421053,
+            2,
+            0,
+            false,
+            15.5
+          ],
+          [
+            9947.36842105263,
+            1,
+            0,
+            false,
+            15.75
+          ],
+          [
+            7578.94736842105,
+            1,
+            1578.94736842105,
+            false,
+            12
+          ]
+        ],
+        "bpm": 95,
+        "startTime": 7578.94736842105,
+        "changeBPM": false,
+        "endTime": 10105.2631578947,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 95,
+        "startTime": 10105.2631578947,
+        "changeBPM": true,
+        "endTime": 11368.4210526316,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 11368.4210526316,
+        "changeBPM": false,
+        "endTime": 12631.5789473684,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 12631.5789473684,
+        "changeBPM": false,
+        "endTime": 13894.7368421053,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 13894.7368421053,
+        "changeBPM": false,
+        "endTime": 15157.8947368421,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 15157.8947368421,
+        "changeBPM": false,
+        "endTime": 16421.052631579,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 16421.052631579,
+        "changeBPM": false,
+        "endTime": 17684.2105263158,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 17684.2105263158,
+        "changeBPM": false,
+        "endTime": 18947.3684210526,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 18947.3684210526,
+        "changeBPM": false,
+        "endTime": 20210.5263157895,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 20210.5263157895,
+        "changeBPM": false,
+        "endTime": 21473.6842105263,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 21473.6842105263,
+        "changeBPM": false,
+        "endTime": 22736.8421052632,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 22736.8421052632,
+        "changeBPM": false,
+        "endTime": 24000,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 24000,
+        "changeBPM": false,
+        "endTime": 25263.1578947368,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 25263.1578947368,
+        "changeBPM": false,
+        "endTime": 26526.3157894737,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 26526.3157894737,
+        "changeBPM": false,
+        "endTime": 27789.4736842105,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 27789.4736842105,
+        "changeBPM": false,
+        "endTime": 29052.6315789474,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 29052.6315789474,
+        "changeBPM": false,
+        "endTime": 30315.7894736842,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 30315.7894736842,
+        "changeBPM": false,
+        "endTime": 31578.9473684211,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 31578.9473684211,
+        "changeBPM": false,
+        "endTime": 32842.1052631579,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 32842.1052631579,
+        "changeBPM": false,
+        "endTime": 34105.2631578947,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 34105.2631578947,
+        "changeBPM": false,
+        "endTime": 35368.4210526316,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 35368.4210526316,
+        "changeBPM": false,
+        "endTime": 36631.5789473684,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 36631.5789473684,
+        "changeBPM": false,
+        "endTime": 37894.7368421053,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 37894.7368421053,
+        "changeBPM": false,
+        "endTime": 39157.8947368421,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 39157.8947368421,
+        "changeBPM": false,
+        "endTime": 40421.052631579,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 40421.052631579,
+        "changeBPM": false,
+        "endTime": 41684.2105263158,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 41684.2105263158,
+        "changeBPM": false,
+        "endTime": 42947.3684210526,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 42947.3684210526,
+        "changeBPM": false,
+        "endTime": 44210.5263157895,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 44210.5263157895,
+        "changeBPM": false,
+        "endTime": 45473.6842105263,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 45473.6842105263,
+        "changeBPM": false,
+        "endTime": 46736.8421052632,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 46736.8421052632,
+        "changeBPM": false,
+        "endTime": 48000,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 48000,
+        "changeBPM": false,
+        "endTime": 49263.1578947368,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 49263.1578947368,
+        "changeBPM": false,
+        "endTime": 50526.3157894737,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 50526.3157894737,
+        "changeBPM": false,
+        "endTime": 51789.4736842105,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 51789.4736842105,
+        "changeBPM": false,
+        "endTime": 53052.6315789474,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 53052.6315789474,
+        "changeBPM": false,
+        "endTime": 54315.7894736842,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 54315.7894736842,
+        "changeBPM": false,
+        "endTime": 55578.9473684211,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 55578.9473684211,
+        "changeBPM": false,
+        "endTime": 56842.1052631579,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 56842.1052631579,
+        "changeBPM": false,
+        "endTime": 58105.2631578947,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 58105.2631578947,
+        "changeBPM": false,
+        "endTime": 59368.4210526316,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 59368.4210526316,
+        "changeBPM": false,
+        "endTime": 60631.5789473684,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 60631.5789473684,
+        "changeBPM": false,
+        "endTime": 61894.7368421053,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 61894.7368421053,
+        "changeBPM": false,
+        "endTime": 63157.8947368421,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 63157.8947368421,
+        "changeBPM": false,
+        "endTime": 64421.0526315789,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      },
+      {
+        "lengthInSteps": 16,
+        "altAnim": false,
+        "CPUAltAnim": false,
+        "typeOfSection": 0,
+        "sectionNotes": [],
+        "bpm": 190,
+        "startTime": 64421.0526315789,
+        "changeBPM": false,
+        "endTime": 65684.2105263158,
+        "playerAltAnim": false,
+        "mustHitSection": true
+      }
+    ],
+    "noteStyle": "normal",
+    "validScore": false,
+    "chartVersion": "KE1",
+    "gfVersion": "gf",
+    "bpm": 95,
+    "needsVoices": true,
+    "eventObjects": [
+      {
+        "name": "Init BPM",
+        "position": 0,
+        "value": 95,
+        "type": "BPM Change"
+      },
+      {
+        "name": "Sec 4 BPM",
+        "position": 16,
+        "value": 190,
+        "type": "BPM Change"
+      },
+      {
+        "name": "scroll speed change",
+        "position": 16,
+        "value": 3,
+        "type": "Scroll Speed Change"
+      }
+    ],
+    "song": "Test"
+  }
+}
