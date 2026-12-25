@@ -20,10 +20,10 @@ class EditorsMenuState extends MusicBeatState
 	];
 
 	var descriptions:Array<String> = [
-		'Create and edit song charts with waveform, snaps, undo/redo, and hitsounds.',
-		'Adjust animation offsets with ghost preview, drag & drop, and save *Offsets.txt.',
-		'Create and edit characters, animations, offsets, icons, scale, and health bar color.',
-		'Arrange stage layers, sprites, parallax, camera markers, and character positions.'
+		'Create and edit song charts.',
+		'Adjust animation offsets.',
+		'Create and edit characters.',
+		'Arrange stage layers, sprites, and character positions.'
 	];
 
 	private var grpOptions:FlxTypedGroup<Alphabet>;
